@@ -123,7 +123,7 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
                         String host=data.getString("printer");if(host.isEmpty())host=Api.discover(prefs().getString("discovered",""));
                         String u1=L10n.english()?"U1":"U1";
                         if(host.isEmpty())result.put("printer",L10n.t("conn.u1_not_found")).put("printerError",true);
-                        else try{Api probe=new Api(host,"",data.getString("printerKey"),"");probe.status();String ext;try{ext=probe.externalMode()?L10n.t("conn.external_ok"):L10n.t("conn.external_required");}catch(Exception e){ext=L10n.t("conn.external_unknown");}
+                        else try{Api probe=new Api(host,"",data.getString("printerKey"),"");probe.status();String ext;try{ext=probe.externalMode()?L10n.t("conn.external_ok"):L10n.t("conn.external_off");}catch(Exception e){ext=L10n.t("conn.external_unknown");}
                             result.put("printer",L10n.t("conn.test_u1_ok","ip",host)+" · "+ext);}catch(Exception e){result.put("printer",L10n.t("conn.test_fail","what",u1,"error",e.getMessage())).put("printerError",true);}
                         try{Api sm=new Api(host,data.getString("spoolman"),data.getString("printerKey"),data.getString("spoolKey"));int count=sm.inventory().length();
                             result.put("spoolman",L10n.t("conn.test_spoolman_ok","n",count)+" · "+(sm.viaProxy()?L10n.t("conn.via_proxy"):L10n.t("conn.via_direct","url",sm.spoolman)));}

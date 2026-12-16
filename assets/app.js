@@ -82,8 +82,6 @@ function renderBanner(){
   html=`<div class="banner err"><i class="i">${ic.err}</i><div class="spacer">${esc(t('conn.not_ready'))} (${esc(state.klippy)})</div><button data-ctl="restart">${esc(t('ctl.restart'))}</button></div>`;
  }else if(!state.connected){
   html=`<div class="banner ${state.discovering?'':'err'}"><i class="i">${state.discovering?'&#xf1eb;':ic.err}</i><div class="spacer">${esc(state.discovering?t('conn.searching'):t('conn.offline'))}${state.host?' · '+esc(state.host):''}</div><button data-act="connect">${esc(t('conn.rescan'))}</button></div>`;
- }else if(state.externalMode===0&&tab!=='stock'){
-  html=`<div class="banner err"><i class="i">${ic.err}</i><div class="spacer small">${esc(t('conn.external_required'))}</div><button data-act="firmware">Firmware Config</button></div>`;
  }else if(state.message&&state.kind&&state.kind!=='info'&&tab!=='nfc'){
   html=`<div class="banner ${state.kind}"><i class="i">${ic[state.kind]}</i><div class="spacer">${esc(state.message)}</div></div>`;
  }
@@ -267,7 +265,7 @@ function renderSettings(){
  const parts=[];
  parts.push(state.connected?t('conn.test_u1_ok',{ip:state.host||''}):state.discovering?t('conn.searching'):t('conn.offline'));
  parts.push(state.proxy===false?t('conn.via_direct',{url:settings.spoolman||''}):t('conn.via_proxy'));
- if(state.externalMode===1)parts.push(t('conn.external_ok'));else if(state.externalMode===0)parts.push(t('conn.external_required'));
+ if(state.externalMode===1)parts.push(t('conn.external_ok'));else if(state.externalMode===0)parts.push(t('conn.external_off'));
  put('set-conn',esc(parts.join(' · ')));
  const h=(state.history||[]).filter(Boolean);
  put('log',h.length?h.map(x=>`<li>${esc(x)}</li>`).join(''):`<li class="muted">${esc(t('log.empty'))}</li>`);
