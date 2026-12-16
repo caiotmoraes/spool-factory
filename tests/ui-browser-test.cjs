@@ -40,7 +40,7 @@ const base={running:true,connected:true,statusAt:1,host:'192.168.0.18',proxy:tru
  async function page(view,lang='pt'){
   const ctx=await browser.newContext({viewport:view,deviceScaleFactor:2,locale:lang==='pt'?'pt-BR':'en-US'});const p=await ctx.newPage();
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});p.on('pageerror',e=>errors.push(String(e)));p.on('requestfailed',r=>errors.push('failed '+r.url()));
-  await p.addInitScript(()=>{window.calls=[];window.Native=new Proxy({},{get:(_,k)=>k==='settingsData'?()=>JSON.stringify({printer:'',discovered:'192.168.0.18',spoolman:'',timeout:180,languagePreference:'auto',version:'2.0.1'}):(...a)=>{window.calls.push([k,...a]);}});});
+  await p.addInitScript(()=>{window.calls=[];window.Native=new Proxy({},{get:(_,k)=>k==='settingsData'?()=>JSON.stringify({printer:'',discovered:'192.168.0.18',spoolman:'',timeout:180,languagePreference:'auto',version:'2.0.1',storageLocation:'Armazém'}):(...a)=>{window.calls.push([k,...a]);}});});
   await p.goto(url);await p.evaluate(()=>document.fonts.ready);return p;}
  const upd=(p,v)=>p.evaluate(v=>window.updateApp(v),v);
  const shot=async(p,name)=>{await p.evaluate(()=>document.getElementById('toast').classList.remove('show'));await p.waitForTimeout(250);await p.screenshot({path:path.join(out,name+'.png')});shots++;};
@@ -70,7 +70,13 @@ const base={running:true,connected:true,statusAt:1,host:'192.168.0.18',proxy:tru
  await p.evaluate(()=>{document.getElementById('modal').hidden=true;});
  await upd(p,{...base,language:'pt',status:status('standby'),kind:'ok',message:'Associado ao T3: #24 · SUNLU PLA · White',verifyChannel:undefined});await shot(p,'app200_nfc_associado');
  await p.click('[data-deadline="300"]');calls=await p.evaluate(()=>window.calls);assert.equal(JSON.parse(calls.at(-1)[2]).timeout,300);
+ assert.equal(JSON.parse(calls.at(-1)[2]).storageLocation,'Armazém','timeout save preserves storage location');
  await p.click('nav [data-tab=settings]');await upd(p,{...base,language:'pt',status:status('standby')});await shot(p,'app200_ajustes');
+ assert.equal(await p.inputValue('#s-storageLocation'),'Armazém');
+ await p.fill('#s-storageLocation','Drybox Québec');await p.click('#s-save');calls=await p.evaluate(()=>window.calls);
+ assert.equal(JSON.parse(calls.at(-1)[2]).storageLocation,'Drybox Québec');
+ await p.fill('#s-storageLocation','');await p.click('#s-save');calls=await p.evaluate(()=>window.calls);
+ assert.equal(JSON.parse(calls.at(-1)[2]).storageLocation,'','explicit empty setting reaches native');
  await p.close();
  p=await page(phone,'en');
  const openRfid={...base,externalMode:0,language:'en',status:status('standby')};

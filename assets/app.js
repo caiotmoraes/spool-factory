@@ -257,10 +257,10 @@ let settings={};
 function fillSettings(){try{settings=JSON.parse(call('settingsData')||'{}');}catch(e){settings={};}
  $('s-printer').value=settings.printer||'';$('s-printer').placeholder=settings.discovered?t('set.auto_ip',{ip:settings.discovered}):t('set.lang_auto');
  $('s-spoolman').value=settings.spoolman||'';$('s-spoolman').placeholder=t('conn.via_proxy');
- $('s-printerKey').value=settings.printerKey||'';$('s-spoolKey').value=settings.spoolKey||'';$('s-language').value=settings.languagePreference||'auto';}
+ $('s-printerKey').value=settings.printerKey||'';$('s-spoolKey').value=settings.spoolKey||'';$('s-language').value=settings.languagePreference||'auto';$('s-storageLocation').value=settings.storageLocation??'';}
 /** Prazo de inserção salvo a partir dos ajustes guardados (não do formulário, que pode ter edições não salvas). */
-function savedSettings(extra){let s={};try{s=JSON.parse(call('settingsData')||'{}');}catch(e){}return Object.assign({printer:s.printer||'',spoolman:s.spoolman||'',printerKey:s.printerKey||'',spoolKey:s.spoolKey||'',language:s.languagePreference||'auto',timeout:s.timeout||180},extra||{});}
-function formData(extra){return Object.assign({printer:$('s-printer').value,spoolman:$('s-spoolman').value,printerKey:$('s-printerKey').value,spoolKey:$('s-spoolKey').value,language:$('s-language').value,timeout:state.timeout||settings.timeout||180},extra||{});}
+function savedSettings(extra){let s={};try{s=JSON.parse(call('settingsData')||'{}');}catch(e){}return Object.assign({printer:s.printer||'',spoolman:s.spoolman||'',printerKey:s.printerKey||'',spoolKey:s.spoolKey||'',language:s.languagePreference||'auto',timeout:s.timeout||180,...(s.storageLocation===undefined?{}:{storageLocation:s.storageLocation})},extra||{});}
+function formData(extra){return Object.assign({printer:$('s-printer').value,spoolman:$('s-spoolman').value,printerKey:$('s-printerKey').value,spoolKey:$('s-spoolKey').value,language:$('s-language').value,storageLocation:$('s-storageLocation').value,timeout:state.timeout||settings.timeout||180},extra||{});}
 function renderSettings(){
  const parts=[];
  parts.push(state.connected?t('conn.test_u1_ok',{ip:state.host||''}):state.discovering?t('conn.searching'):t('conn.offline'));

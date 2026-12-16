@@ -271,18 +271,19 @@ class Api {
     }
     /** PATCH location e confere o valor salvo. */
     JSONObject setLocation(int id,String location)throws Exception{
-        Object r=spoolman("PATCH","/v1/spool/"+id,new JSONObject().put("location",location),8000);
-        JSONObject saved=r instanceof JSONObject?(JSONObject)r:new JSONObject();
-        if(!location.equals(saved.optString("location",null)))throw new IOException("local ficou \""+saved.optString("location","")+"\"");
+        Object r=spoolman("PATCH","/v1/spool/"+id,new JSONObject().put("location",location==null?JSONObject.NULL:location),8000);
+        if(!(r instanceof JSONObject)||((JSONObject)r).optInt("id")!=id)throw new IOException(L10n.t("link.location_unconfirmed"));
+        JSONObject saved=(JSONObject)r;
+        if(location==null?!saved.isNull("location"):!location.equals(saved.optString("location",null)))throw new IOException(L10n.t("link.location_unconfirmed"));
         return saved;
     }
     JSONObject locateInU1(int id,int ch)throws Exception{return setLocation(id,u1Location(ch));}
-    /** Rolos que ainda marcam o local deste extrusor vão para o Armazém. Devolve os ids movidos. */
-    List<Integer> releasePrevious(int ch,int newId)throws Exception{
+    /** Atualiza o local dos rolos que ainda marcam este extrusor. null apaga o local. */
+    List<Integer> releasePrevious(int ch,int newId,String storageLocation)throws Exception{
         Object r=spoolmanGet(locationQuery(ch));List<Integer> moved=new ArrayList<>();
         if(!(r instanceof JSONArray))throw new IOException("Falha ao consultar os locais no Spoolman.");
         JSONArray a=(JSONArray)r;
-        for(int i=0;i<a.length()&&moved.size()<8;i++){JSONObject s=a.optJSONObject(i);if(s!=null&&shouldRelease(s,ch,newId)){setLocation(s.getInt("id"),STORED_LOCATION);moved.add(s.getInt("id"));}}
+        for(int i=0;i<a.length()&&moved.size()<8;i++){JSONObject s=a.optJSONObject(i);if(s!=null&&shouldRelease(s,ch,newId)){setLocation(s.getInt("id"),storageLocation);moved.add(s.getInt("id"));}}
         return moved;
     }
 

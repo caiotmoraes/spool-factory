@@ -72,6 +72,9 @@
    <details><summary class="small t2" data-t="set.keys"></summary>
     <label for="s-printerKey">Moonraker</label><input id="s-printerKey" autocomplete="off">
     <label for="s-spoolKey">Spoolman</label><input id="s-spoolKey" autocomplete="off"></details>
+   <label for="s-storageLocation" data-t="set.storage_location"></label>
+   <input id="s-storageLocation" maxlength="64" autocomplete="off" aria-describedby="s-storageHint">
+   <p class="small muted" id="s-storageHint" data-t="set.storage_location_hint"></p>
    <label for="s-language" data-t="set.language"></label>
    <select id="s-language"><option value="auto" data-t="set.lang_auto"></option><option value="pt">Português (Brasil)</option><option value="en">English</option></select>
    <div class="row" style="margin-top:14px"><button class="primary" id="s-save" data-t="common.save"></button><button id="s-test" data-t="conn.test"></button><button id="s-rescan" data-t="conn.rescan"></button></div>

@@ -106,7 +106,7 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
     public final class Bridge {
         @JavascriptInterface public String settingsData(){
             SharedPreferences p=prefs();
-            try{return new JSONObject().put("printer",p.getString("printer","")).put("discovered",p.getString("discovered","")).put("spoolman",p.getString("spoolman","")).put("printerKey",p.getString("printerKey","")).put("spoolKey",p.getString("spoolKey","")).put("timeout",p.getInt("timeout",180)).put("languagePreference",p.getString("language","auto")).put("language",L10n.resolve(p.getString("language","auto"),Locale.getDefault().getLanguage())).put("version",versionName()).toString();}catch(Exception e){return "{}";}
+            try{return new JSONObject().put("printer",p.getString("printer","")).put("discovered",p.getString("discovered","")).put("spoolman",p.getString("spoolman","")).put("printerKey",p.getString("printerKey","")).put("spoolKey",p.getString("spoolKey","")).put("timeout",p.getInt("timeout",180)).put("storageLocation",p.getString("storageLocation",Api.STORED_LOCATION)).put("languagePreference",p.getString("language","auto")).put("language",L10n.resolve(p.getString("language","auto"),Locale.getDefault().getLanguage())).put("version",versionName()).toString();}catch(Exception e){return "{}";}
         }
         @JavascriptInterface public void settingsForm(String operation,String raw){runOnUiThread(()->{
             try{
@@ -115,6 +115,7 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
                 if("save".equals(operation)){
                     SharedPreferences p=prefs();boolean networkChanged=!p.getString("printer","").equals(data.getString("printer"))||!p.getString("spoolman","").equals(data.getString("spoolman"))||!p.getString("printerKey","").equals(data.getString("printerKey"))||!p.getString("spoolKey","").equals(data.getString("spoolKey"));
                     SharedPreferences.Editor editor=p.edit().putString("printer",data.getString("printer")).putString("spoolman",data.getString("spoolman")).putString("printerKey",data.getString("printerKey")).putString("spoolKey",data.getString("spoolKey")).putInt("timeout",data.getInt("timeout")).putString("language",data.getString("language"));
+                    if(data.has("storageLocation"))editor.putString("storageLocation",data.getString("storageLocation"));
                     if(networkChanged)editor.remove("stock").remove("stockAt");editor.commit();applyLanguage();
                     if(networkChanged){stopService(new Intent(MainActivity.this,SpoolService.class));ui.postDelayed(MainActivity.this::connect,300);}
                     managerStock=null;managerStockAt=0;registrationMode=false;settingsResult(new JSONObject().put("ok",true).put("saved",true).put("message",L10n.t("set.saved")));render();
