@@ -139,7 +139,15 @@ class Api {
         else if(raw instanceof JSONArray){JSONArray a=(JSONArray)raw;for(int i=0;i<a.length();i++){Boolean r=rfidExternal(a.opt(i));if(r!=null)return r;}}
         return null;
     }
-    void requireExternal()throws Exception{if(!externalMode())throw new IOException(L10n.t("conn.external_required"));}
+    static final class ExternalModeRequired extends IOException{
+        ExternalModeRequired(String key,Throwable cause){super(L10n.t(key),cause);}
+    }
+    void requireExternal()throws ExternalModeRequired{
+        boolean external;
+        try{external=externalMode();}
+        catch(Exception e){throw new ExternalModeRequired("conn.external_unknown",e);}
+        if(!external)throw new ExternalModeRequired("conn.external_required",null);
+    }
 
     // ---------- UIDs (U1 Spool Spec v1) ----------
     static String normalize(String s){return s.replaceAll("[^0-9A-Fa-f]", "").toUpperCase(Locale.ROOT);}

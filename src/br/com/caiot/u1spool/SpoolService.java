@@ -241,7 +241,9 @@ public class SpoolService extends Service {
                         if(decision!=ch||Api.printing(latest)){cancel(L10n.t("nfc.state_changed"),"err");return;}
                         if(!current())return;
                         // filament_detect/set faz o rolo aparecer na tela da U1, mas não grava filament_spool_id.
-                        try{c.inject(ch,uid,tagType);}catch(Exception e){log("filament_detect/set T"+(ch+1)+": "+e.getMessage());}
+                        try{c.inject(ch,uid,tagType);}
+                        catch(Api.ExternalModeRequired e){cancel(e.getMessage(),"err");return;}
+                        catch(Exception e){log("filament_detect/set T"+(ch+1)+": "+e.getMessage());}
                         detector.cancel();
                         try{linkSpool(c,ch,spool.getInt("id"));}catch(Exception e){cancel(e.getMessage(),"err");return;}
                         verifyChannel=ch;verifyCount=0;verifyDeadline=now()+CONFIRM_WINDOW_MS;phase="confirming";
