@@ -154,13 +154,18 @@ public class SpoolService extends Service {
         try{if(!c.setSpoolId(ch,id))log("SET_SPOOL_ID T"+(ch+1)+" sem resposta; conferindo");}
         catch(Exception e){throw new Exception(L10n.t("nfc.link_failed","ch",ch+1,"msg",e.getMessage()));}
     }
-    /** Depois de confirmado: local do novo rolo e o anterior deste extrusor vai para o Armazém. */
+    /** Após a confirmação: local do novo rolo e atualização do rolo que saiu. */
     private void finishLink(Api c,int ch,int id){
         message=L10n.t("nfc.location_saving");kind="info";publish();
         try{c.locateInU1(id,ch);}
         catch(Exception e){message=L10n.t("nfc.location_failed","ch",ch+1,"msg",e.getMessage());kind="err";log(message);return;}
         String done=L10n.t("nfc.linked_saved","ch",ch+1,"spool",Api.label(spool));log(done);
-        try{for(int prev:c.releasePrevious(ch,id))log(L10n.t("link.previous_stored","id",prev,"ch",ch+1));message=done;kind="ok";}
+        String storage=prefs().getString("storageLocation",Api.STORED_LOCATION);
+        try{
+            for(int prev:c.releasePrevious(ch,id,storage.isEmpty()?null:storage))
+                log(storage.isEmpty()?L10n.t("link.previous_cleared","id",prev,"ch",ch+1):L10n.t("link.previous_stored","id",prev,"ch",ch+1,"location",storage));
+            message=done;kind="ok";
+        }
         catch(Exception e){message=L10n.t("link.previous_failed","ch",ch+1,"msg",e.getMessage());kind="err";log(message);}
     }
     private void manualFeed(int ch,boolean load){

@@ -308,8 +308,16 @@
   "en": "The U1 did not confirm spool #{id} on T{ch}. Check the feeder and try again."
  },
  "link.previous_stored": {
-  "pt": "Rolo #{id} saiu do T{ch} · local: Armazém",
-  "en": "Spool #{id} left T{ch} · location: Armazém"
+  "pt": "Rolo #{id} saiu do T{ch} · local: {location}",
+  "en": "Spool #{id} left T{ch} · location: {location}"
+ },
+ "link.previous_cleared": {
+  "pt": "Rolo #{id} saiu do T{ch} · local removido",
+  "en": "Spool #{id} left T{ch} · location cleared"
+ },
+ "link.location_unconfirmed": {
+  "pt": "O Spoolman não confirmou o local.",
+  "en": "Spoolman did not confirm the location."
  },
  "link.previous_failed": {
   "pt": "Não atualizei o local do rolo anterior do T{ch}: {msg}",
@@ -866,6 +874,22 @@
  "set.spoolman": {
   "pt": "Spoolman direto (opcional)",
   "en": "Direct Spoolman (optional)"
+ },
+ "set.storage_location": {
+  "pt": "Local de armazenamento",
+  "en": "Storage location"
+ },
+ "set.storage_location_hint": {
+  "pt": "No Spoolman, este local é usado para o rolo anterior após uma troca confirmada. Deixe em branco para remover o local do rolo anterior.",
+  "en": "Spoolman uses this location for the previous spool after a confirmed swap. Leave blank to clear that spool’s location."
+ },
+ "set.storage_location_long": {
+  "pt": "O local de armazenamento pode ter até 64 caracteres.",
+  "en": "Storage location can contain up to 64 characters."
+ },
+ "set.storage_location_reserved": {
+  "pt": "Use um local diferente dos nomes dos extrusores da U1.",
+  "en": "Choose a location other than a U1 extruder name."
  },
  "set.spoolman_hint": {
   "pt": "Deixe vazio para usar o Spoolman pelo proxy da U1.",

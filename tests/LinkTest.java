@@ -42,8 +42,11 @@ public class LinkTest {
       Object resp;
       if(m.equals("GET")&&p.startsWith("/v1/spool?location=")){
         String term=URLDecoder.decode(p.substring(p.indexOf('=')+1).replace("+","%2B"),"UTF-8").toLowerCase(Locale.ROOT);
-        JSONArray a=new JSONArray();for(JSONObject s:spools.values())if(s.getString("location").toLowerCase(Locale.ROOT).contains(term))a.put(s);resp=a;
-      }else if(m.equals("PATCH")){int id=Integer.parseInt(p.substring(p.lastIndexOf('/')+1));JSONObject s=spools.get(id);s.put("location",req.getJSONObject("body").getString("location"));resp=s;}
+        JSONArray a=new JSONArray();for(JSONObject s:spools.values())if(s.optString("location","").toLowerCase(Locale.ROOT).contains(term))a.put(s);resp=a;
+      }else if(m.equals("PATCH")){int id=Integer.parseInt(p.substring(p.lastIndexOf('/')+1));JSONObject s=spools.get(id);JSONObject patch=req.getJSONObject("body");
+        if(!patch.has("location"))throw new AssertionError("PATCH sem a chave location");
+        if(mode[0].equals("ignore-clear")){resp=s;}
+        else{if(patch.isNull("location"))s.remove("location");else s.put("location",patch.getString("location"));resp=s;}}
       else resp=JSONObject.NULL;
       out=new JSONObject().put("result",new JSONObject().put("response",resp).put("error",JSONObject.NULL)).toString();
     }else{code=404;out="{}";}
@@ -62,12 +65,29 @@ public class LinkTest {
    ok(log.size()==before+1,"um único envio");
    mode[0]="ok";
    ok(api.locateInU1(15,1).getString("location").equals("Snapmaker U1 - Extrusor 2"),"local do novo");
-   List<Integer> moved=api.releasePrevious(1,15);
+   List<Integer> moved=api.releasePrevious(1,15,Api.STORED_LOCATION);
    ok(moved.equals(Arrays.asList(12)),"só o anterior exato: "+moved);
    ok(spools.get(12).getString("location").equals("Armazém"),"anterior no Armazém");
    ok(spools.get(16).getString("location").equals("Snapmaker U1 - Extrusor 2 (seco)"),"local personalizado intacto");
    ok(spools.get(15).getString("location").equals("Snapmaker U1 - Extrusor 2"),"novo intacto");
-   ok(api.releasePrevious(1,15).isEmpty(),"idempotente");
+   ok(api.releasePrevious(1,15,Api.STORED_LOCATION).isEmpty(),"idempotente");
+   ok(!ConnectionConfig.validate(new JSONObject()).has("storageLocation"),"formulário antigo não sobrescreve preferência");
+   ok(ConnectionConfig.validate(new JSONObject().put("storageLocation","   ")).getString("storageLocation").isEmpty(),"vazio explícito");
+   String custom=ConnectionConfig.validate(new JSONObject().put("storageLocation","  Drybox Québec  ")).getString("storageLocation");
+   spools.get(12).put("location",Api.u1Location(1));
+   ok(api.releasePrevious(1,15,custom).equals(Arrays.asList(12)),"local personalizado aplicado");
+   ok("Drybox Québec".equals(spools.get(12).getString("location")),"rótulo literal salvo");
+   spools.get(12).put("location",Api.u1Location(1));
+   mode[0]="ignore-clear";
+   try{api.releasePrevious(1,15,null);throw new AssertionError("limpeza não confirmada");}
+   catch(java.io.IOException expected){ok(expected.getMessage().equals(L10n.t("link.location_unconfirmed")),"local antigo não pode parecer limpo");}
+   mode[0]="ok";
+   ok(api.releasePrevious(1,15,null).equals(Arrays.asList(12)),"local removido");
+   ok(!spools.get(12).has("location"),"resposta sem location aceita após PATCH null");
+   ok(spools.get(15).getString("location").equals(Api.u1Location(1)),"novo intacto após limpar");
+   ok(spools.get(16).getString("location").equals("Snapmaker U1 - Extrusor 2 (seco)"),"outro local intacto após limpar");
+   try{ConnectionConfig.validate(new JSONObject().put("storageLocation",Api.u1Location(1)));throw new AssertionError("nome reservado aceito");}
+   catch(java.io.IOException expected){}
    System.out.println("PASS: SET_SPOOL_ID na query (corpo vazio), recusa, resposta perdida sem repetir, local do novo, anterior para o Armazém.");
   }finally{server.stop(0);}
   System.exit(0);
