@@ -248,8 +248,8 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
         return -1;
     }
     private void share(){
-        try{JSONObject d=new JSONObject(SpoolService.view);d.put("app","Spool Factory "+versionName());d.put("device",Build.MANUFACTURER+" "+Build.MODEL);d.put("android",Build.VERSION.RELEASE);
-            Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT,"Spool Factory").putExtra(Intent.EXTRA_TEXT,d.toString(2));startActivity(Intent.createChooser(send,L10n.t("set.share")));
+        try{JSONObject d=new JSONObject(SpoolService.view);d.put("app","U1 Companion "+versionName());d.put("device",Build.MANUFACTURER+" "+Build.MODEL);d.put("android",Build.VERSION.RELEASE);
+            Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT,"U1 Companion").putExtra(Intent.EXTRA_TEXT,d.toString(2));startActivity(Intent.createChooser(send,L10n.t("set.share")));
         }catch(Exception e){toast(e.getMessage());}
     }
     private void toast(String text){Toast.makeText(this,text,Toast.LENGTH_LONG).show();}

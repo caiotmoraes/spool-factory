@@ -1,12 +1,14 @@
-# Spool Factory
+# U1 Companion
+
+*Antigo Spool Factory. O pacote Android `br.com.caiot.u1spool` continua o mesmo, então instala como atualização por cima do app anterior.*
 
 **Seu celular Android como leitor NFC externo para a Snapmaker U1.**
 
-[Baixar APK](https://github.com/caiotmoraes/spool-factory/releases/download/v1.8.0-beta.1/Spool-Factory.apk) · [Página do projeto](https://caiotmoraes.github.io/spool-factory/) · [English](README.md) · [Relatar problema](https://github.com/caiotmoraes/spool-factory/issues)
+[Baixar APK](https://github.com/caiotmoraes/spool-factory/releases/latest) · [Página do projeto](https://caiotmoraes.github.io/spool-factory/) · [English](README.md) · [Relatar problema](https://github.com/caiotmoraes/spool-factory/issues)
 
-> **2.0.0:** mesmo visual, abas, fluxos e textos do [U1 Factory Display](https://github.com/caiotmoraes/u1-factory-display) v0.7.0 (U1 Spool Spec v1) — tema claro, Início/Controle/Armazém/NFC/Ajustes, descoberta automática da U1 e Spoolman pelo proxy da U1. Veja [CHANGELOG.md](CHANGELOG.md). O APK assinado ainda não está numa Release do GitHub (o código está na tag `v2.0.0`). A descrição e a preview em pixel art abaixo ainda são da 1.8.
+> **2.0.0:** mesmo visual, abas, fluxos e textos do [U1 Factory Display](https://github.com/caiotmoraes/u1-factory-display) v0.7.0 (U1 Spool Spec v1) — tema claro, Início/Controle/Armazém/NFC/Ajustes, descoberta automática da U1 e Spoolman pelo proxy da U1. Veja [CHANGELOG.md](CHANGELOG.md). Desde a 2.0 a interface usa o tema claro e clean do U1 Factory Display: fundo off-white, cartões brancos, Montserrat e destaque azul suave.
 
-<img src="docs/assets/preview.png" alt="Interface pixel art do Spool Factory; cores e pesos ilustrativos." width="440">
+<img src="docs/assets/u1-companion-home.png" alt="Aba Início do U1 Companion no tema claro e clean: progresso da impressão, filamentos T1–T4 e temperaturas. Dados ilustrativos." width="300">
 
 ## Ecossistema
 
@@ -21,7 +23,7 @@ Os dois conversam com a Snapmaker U1 pelo Moonraker (`:7125`), usando o proxy do
 flowchart LR
   U1["U1<br/>Klipper / Moonraker :7125<br/>+ proxy Spoolman + SpoolLink"]
   D["U1 Factory Display v0.7.1<br/>ESP32-S3 · Wi-Fi · PN532 NFC"]
-  A["Spool Factory 2.0.0<br/>Android · NFC do celular"]
+  A["U1 Companion 2.0.3<br/>Android · NFC do celular"]
   S["spec/ compartilhada<br/>strings.json<br/>card_uids formato A,B"]
   D --> U1
   A --> U1
@@ -33,7 +35,7 @@ flowchart LR
 
 Leia a tag do rolo pelo celular, aguarde a identificação e insira o filamento em um feeder livre. O aplicativo detecta qual entrada foi ativada, espera terminar a alimentação e associa o rolo àquele feeder. É útil para rolos em drybox e para dispensar a leitura nos leitores internos.
 
-Também inclui escolha manual do rolo/feeder, associação, carregar/retirar filamento, cores e saldo dos rolos, estoque pesquisável, filtro de arquivados e histórico. O visual é uma fábrica em pixel art com uma U1 e trabalhadores animados.
+Também inclui escolha manual do rolo/feeder, associação, carregar/retirar filamento, cores e saldo dos rolos, estoque pesquisável, filtro de arquivados e histórico. O visual é claro e clean, o mesmo do U1 Factory Display, com as abas Início, Controle, Armazém, NFC e Ajustes.
 
 ## O que você precisa
 
@@ -52,11 +54,11 @@ A versão 1.4 remove regravações/limpezas automáticas em segundo plano e desc
 
 ## Instalar e configurar os IPs
 
-1. Baixe **Spool-Factory.apk** na [release pública](https://github.com/caiotmoraes/spool-factory/releases/tag/v1.8.0-beta.1) e abra o arquivo no celular.
+1. Baixe o APK na [release mais recente](https://github.com/caiotmoraes/spool-factory/releases/latest) (hoje `Spool-Factory-2.0.3.apk`; o nome do arquivo ainda usa o nome antigo) e abra o arquivo no celular.
 2. Autorize a instalação pelo navegador/gerenciador quando o Android solicitar.
 3. Ao abrir, a configuração aparece automaticamente: **nenhum IP ou conta vem preenchido**.
 4. Informe o endereço da **sua U1** e do **seu Spoolman**. Exemplos: `192.168.1.50` e `http://spoolman.local:7912`. IP sem `http://` também funciona. Use a porta real do seu serviço.
-5. Informe chaves de API se forem exigidas. Toque em **Testar**, depois **Salvar** e **Conectar**. A engrenagem reabre essas opções.
+5. Informe chaves de API se forem exigidas. Toque em **Testar**, depois **Salvar** e **Conectar**. A aba Ajustes reabre essas opções.
 6. Ative o NFC para ler tags e permita a notificação do monitor. Se usar Tailscale, configure sua conta e seus dispositivos separadamente no aplicativo Tailscale.
 
 ## Associação automática
@@ -102,17 +104,17 @@ O Armazém pode funcionar só com o endereço do Spoolman, sem a impressora cone
 O Spoolman legado não oferece uma transação única para criar fabricante, filamento e rolo. Se a rede falhar, confira o estoque antes de repetir. Não há repetição automática de escritas nem transferência silenciosa de tags entre rolos. A verificação de duplicidade é preventiva e não bloqueia alterações simultâneas feitas por outros clientes.
 
 
-## Sala de Controle e exclusão
+## Ajustes e exclusão
 
-A engrenagem abre a **Sala de Controle**, no visual pixel art, com testes independentes da U1 e do Spoolman. IPs, portas e chaves são configuráveis; chaves opcionais ficam na seção recolhida. O teste apenas consulta os serviços, sem mover a impressora.
+A aba **Ajustes** reúne testes independentes da U1 e do Spoolman. IPs, portas e chaves são configuráveis; chaves opcionais ficam na seção recolhida. O teste apenas consulta os serviços, sem mover a impressora.
 
 Para excluir um rolo, use **Armazém → Ver rolo → Excluir rolo do Spoolman** e digite o número exato na confirmação. É definitivo para esse cadastro e seus vínculos NFC; fabricante e tipo de filamento permanecem no catálogo. A exclusão fica bloqueada se o último estado recebido da U1 indicar o rolo em um feeder ou associação pendente. Retire o filamento e atualize a leitura antes de excluir; o app não conhece associações de outras impressoras.
 
-<img src="docs/assets/warehouse.png" alt="Armazém com dados ilustrativos" width="300"> <img src="docs/assets/control-room.png" alt="Sala de Controle com endereços de exemplo" width="300">
+<img src="docs/assets/u1-companion-warehouse.png" alt="Armazém do U1 Companion com dados ilustrativos" width="300"> <img src="docs/assets/u1-companion-settings.png" alt="Ajustes do U1 Companion com endereços de exemplo" width="300">
 
 
 ## Idioma
 
-A partir da versão 1.8, o app oferece **inglês e português brasileiro**, incluindo confirmações nativas, notificações e mensagens do aplicativo. O modo Automático segue o celular: português quando configurado em português, inglês nos demais idiomas. Para escolher, abra **engrenagem → Idioma → Português / English / Automático → Salvar**. Fechar sem salvar cancela a prévia.
+A partir da versão 1.8, o app oferece **inglês e português brasileiro**, incluindo confirmações nativas, notificações e mensagens do aplicativo. O modo Automático segue o celular: português quando configurado em português, inglês nos demais idiomas. Para escolher, abra **Ajustes → Idioma → Português / English / Automático → Salvar**. Fechar sem salvar cancela a prévia.
 
 Os dados dos rolos no Spoolman permanecem como você cadastrou. Mudar apenas o idioma mantém a conexão e a associação pendente. Respostas arbitrárias do servidor/firmware e datas históricas gravadas como texto mantêm a forma original.
