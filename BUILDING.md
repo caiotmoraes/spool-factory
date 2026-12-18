@@ -1,4 +1,5 @@
 # Build and test
+The app is now called **U1 Companion** (formerly Spool Factory). Output APK file names and the signing alias still use `Spool-Factory`/`spool-factory`.
 
 The APK uses Android's standard Java/WebView APIs with no app runtime dependencies. It is built with JDK 17 and Android platform/build-tools 35 using the included PowerShell scripts. No Gradle or Android Studio installation is required.
 

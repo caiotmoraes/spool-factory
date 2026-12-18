@@ -52,7 +52,7 @@ public class SpoolService extends Service {
         super.onCreate();try{L10n.load(getAssets().open("strings.json"));}catch(Exception e){android.util.Log.e("SpoolFactory","Localization unavailable",e);}L10n.set(prefs().getString("language","auto"),Locale.getDefault().getLanguage());alive=true;running=true;
         message=L10n.t("conn.searching");
         NotificationManager nm=getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel("monitor","Spool Factory",NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel("monitor","U1 Companion",NotificationManager.IMPORTANCE_LOW));
         startForeground(31,notification(message));
         wake=((PowerManager)getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"U1Spool:monitor");
         wake.acquire(12*60*60*1000L);
@@ -99,7 +99,7 @@ public class SpoolService extends Service {
         PendingIntent pi=PendingIntent.getActivity(this,0,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         Intent stop=new Intent(this,SpoolService.class).setAction("STOP");
         PendingIntent sp=PendingIntent.getService(this,1,stop,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
-        return new Notification.Builder(this,"monitor").setSmallIcon(br.com.caiot.u1spool.R.drawable.ic_spool).setContentTitle("Spool Factory").setContentText(text).setContentIntent(pi).setOngoing(true).addAction(new Notification.Action.Builder(null,L10n.english()?"Stop":"Parar",sp).build()).build();
+        return new Notification.Builder(this,"monitor").setSmallIcon(br.com.caiot.u1spool.R.drawable.ic_stat_spool).setContentTitle("U1 Companion").setContentText(text).setContentIntent(pi).setOngoing(true).addAction(new Notification.Action.Builder(null,L10n.english()?"Stop":"Parar",sp).build()).build();
     }
     @Override public int onStartCommand(Intent intent,int flags,int id){
         String action=intent==null||intent.getAction()==null?"":intent.getAction();

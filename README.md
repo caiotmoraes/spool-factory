@@ -1,12 +1,14 @@
-# Spool Factory
+# U1 Companion
+
+*Formerly Spool Factory. The Android package `br.com.caiot.u1spool` is unchanged, so it installs as an update over the previous app.*
 
 **Turn your Android phone into an external NFC spool reader for the Snapmaker U1.**
 
-[Download APK](https://github.com/caiotmoraes/spool-factory/releases/download/v1.8.0-beta.1/Spool-Factory.apk) · [Website](https://caiotmoraes.github.io/spool-factory/) · [Português](README.pt-BR.md) · [Report a bug](https://github.com/caiotmoraes/spool-factory/issues)
+[Download APK](https://github.com/caiotmoraes/spool-factory/releases/latest) · [Website](https://caiotmoraes.github.io/spool-factory/) · [Português](README.pt-BR.md) · [Report a bug](https://github.com/caiotmoraes/spool-factory/issues)
 
-> **2.0.0:** same look, tabs, flows and texts as [U1 Factory Display](https://github.com/caiotmoraes/u1-factory-display) v0.7.0 (U1 Spool Spec v1) — light theme, Home/Control/Warehouse/NFC/Settings, automatic U1 discovery and Spoolman through the U1 proxy. See [CHANGELOG.md](CHANGELOG.md). The signed APK is not in a GitHub Release yet (source is tagged `v2.0.0`). The pixel-art description and preview below still refer to 1.8.
+> **2.0.0:** same look, tabs, flows and texts as [U1 Factory Display](https://github.com/caiotmoraes/u1-factory-display) v0.7.0 (U1 Spool Spec v1) — light theme, Home/Control/Warehouse/NFC/Settings, automatic U1 discovery and Spoolman through the U1 proxy. See [CHANGELOG.md](CHANGELOG.md). Since 2.0 the interface uses the light, clean theme of the U1 Factory Display: off-white background, white cards, Montserrat and a soft blue accent.
 
-<img src="docs/assets/preview.png" alt="Spool Factory pixel-art interface with a giant U1, factory workers and four color-coded spool cards. Illustrative data." width="440">
+<img src="docs/assets/u1-companion-home.png" alt="U1 Companion Home tab in the light, clean theme: print progress, filaments T1–T4 and temperatures. Illustrative data." width="300">
 
 ## Ecosystem
 
@@ -21,7 +23,7 @@ Both talk to the Snapmaker U1 over Moonraker (`:7125`), using the Spoolman proxy
 flowchart LR
   U1["U1<br/>Klipper / Moonraker :7125<br/>+ Spoolman proxy + SpoolLink"]
   D["U1 Factory Display v0.7.1<br/>ESP32-S3 · Wi-Fi · PN532 NFC"]
-  A["Spool Factory 2.0.0<br/>Android · phone NFC"]
+  A["U1 Companion 2.0.3<br/>Android · phone NFC"]
   S["shared spec/<br/>strings.json<br/>card_uids format A,B"]
   D --> U1
   A --> U1
@@ -35,11 +37,11 @@ flowchart LR
 - Waits for the **next U1 feeder that receives filament**, then associates the scanned spool with that feeder. No feeder selection is needed in automatic mode.
 - Shows the four feeder states, material, brand, colors and remaining spool weight when available.
 - Offers **manual spool selection, association, load and unload** through the U1's native commands, with explicit confirmation.
-- Includes a pixel-art **Warehouse** with material/brand/location filters, low-stock view, spool details and compact layout, plus a searchable local history office.
+- Includes a **Warehouse** with material/brand/location filters, low-stock view, spool details and compact layout, plus a searchable local history log.
 - Registers new spools in Spoolman from an NFC scan, showing an existing spool (including archived ones) before allowing a new registration. Choose a catalog filament or create a manufacturer and filament definition, including multiple colors.
 - Adds NFC tags to an existing spool and edits weight, location and notes. Permanent spool deletion requires the exact spool number and preserves the manufacturer/filament catalog.
-- Provides a themed **Control Room** with separate printer/Spoolman connection tests and optional API keys. The Warehouse can be used with Spoolman alone, without connecting a printer.
-- Uses an offline pixel-art factory interface with animated workers, a pause button and a layout for folded/unfolded screens.
+- Provides a **Settings** tab with separate printer/Spoolman connection tests and optional API keys. The Warehouse can be used with Spoolman alone, without connecting a printer.
+- Uses an offline light, clean interface with the same five tabs as the U1 Factory Display (Home, Control, Warehouse, NFC, Settings) and a layout that adapts to phone and foldable screens.
 
 Designed for spools in a drybox below the printer, or as an alternative to reading tags at the built-in readers.
 
@@ -64,12 +66,12 @@ Version 1.4 removes background metadata repairs/clears and discards historical i
 
 ## Install and configure
 
-1. Download **Spool-Factory.apk** from the [release](https://github.com/caiotmoraes/spool-factory/releases/tag/v1.8.0-beta.1) to your phone and open it. Allow installation from your browser/file manager when Android asks.
+1. Download the APK from the [latest release](https://github.com/caiotmoraes/spool-factory/releases/latest) (currently `Spool-Factory-2.0.3.apk`; the file name still uses the former name) to your phone and open it. Allow installation from your browser/file manager when Android asks.
 2. Open the app. The connection settings appear on first use. There are **no preconfigured printer IPs or accounts**.
 3. Enter your **U1 address** and **Spoolman address**. Examples: `192.168.1.50` and `http://spoolman.local:7912`. Bare IPs/hostnames are accepted; an explicit `https://` address is preserved. Use the actual port for your deployment.
 4. Enter API keys if your deployments require them. Tap **Testar**, then **Salvar**.
 5. If using Tailscale, install/sign in to Tailscale separately on your phone and use your own devices' addresses. Otherwise, use your local Wi-Fi network.
-6. Tap **Conectar**. Enable NFC for scanning and allow the monitor notification. The gear icon reopens configuration at any time.
+6. Tap **Conectar**. Enable NFC for scanning and allow the monitor notification. The Settings tab reopens configuration at any time.
 
 ## Automatic workflow
 
@@ -125,11 +127,11 @@ Legacy Spoolman does not provide one transaction for manufacturer + filament + s
 
 Screenshots below use illustrative inventory and connection addresses.
 
-<img src="docs/assets/warehouse-en.png" alt="Spool Factory Warehouse with sample inventory" width="300"> <img src="docs/assets/control-room-en.png" alt="Spool Factory themed connection settings with example addresses" width="300">
+<img src="docs/assets/u1-companion-warehouse.png" alt="U1 Companion Warehouse with sample inventory" width="300"> <img src="docs/assets/u1-companion-settings.png" alt="U1 Companion Settings with example addresses" width="300">
 
 ## Language
 
-Version 1.8 adds **English and Brazilian Portuguese**, including native confirmations, notifications, app status/error messages and local history display. Automatic mode follows the phone: Portuguese locales use Portuguese and other languages fall back to English. Choose **gear → Language → English / Português (Brasil) / Automatic → Save** to override it. Closing settings without saving cancels the language preview.
+Version 1.8 adds **English and Brazilian Portuguese**, including native confirmations, notifications, app status/error messages and local history display. Automatic mode follows the phone: Portuguese locales use Portuguese and other languages fall back to English. Choose **Settings → Language → English / Português (Brasil) / Automatic → Save** to override it. Closing settings without saving cancels the language preview.
 
 Spoolman names, brands, locations, notes, spool IDs and NFC UIDs are preserved as registered. A language-only settings save keeps the printer connection and pending assignment. Arbitrary server/firmware responses remain in their original language. Original stored history dates stay as recorded.
 

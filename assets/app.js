@@ -1,5 +1,5 @@
 'use strict';
-/* Spool Factory 2.0 — mesma navegação, fluxos e textos do U1 Factory Display (U1 Spool Spec v1). */
+/* U1 Companion 2.0 — mesma navegação, fluxos e textos do U1 Factory Display (U1 Spool Spec v1). */
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STR=(typeof window!=='undefined'&&window.STRINGS)||{};
@@ -271,7 +271,7 @@ function renderSettings(){
  put('set-conn',esc(parts.join(' · ')));
  const h=(state.history||[]).filter(Boolean);
  put('log',h.length?h.map(x=>`<li>${esc(x)}</li>`).join(''):`<li class="muted">${esc(t('log.empty'))}</li>`);
- put('about',esc(`Spool Factory ${state.version||settings.version||''} · U1 Spool Spec v1`));
+ put('about',esc(`U1 Companion ${state.version||settings.version||''} · U1 Spool Spec v1`));
 }
 
 /* ---------- Render ---------- */

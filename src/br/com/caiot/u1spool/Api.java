@@ -240,7 +240,7 @@ class Api {
         JSONObject fresh=status();feedersIdle(fresh,true);
         if(!sensors(fresh)[ch])throw new IOException(L10n.t("assign.insert_first","ch",ch+1));
         for(int i=0;i<4;i++)if(i!=ch&&sensors(fresh)[i]&&spoolId(fresh,i)==selected.getInt("id"))throw new IOException(L10n.t("assign.in_other","ch",i+1));
-        request(printer,"/printer/spoollink/set",new JSONObject().put("channel",ch).put("info",spoolInfo(selected)).put("message","Spool Factory: associação manual"),printerKey);
+        request(printer,"/printer/spoollink/set",new JSONObject().put("channel",ch).put("info",spoolInfo(selected)).put("message","U1 Companion: associação manual"),printerKey);
     }
     // ---------- Vínculo extrusor → rolo (SpoolLink, fix 2026-11-18) ----------
     /** Local gravado no rolo que sai de um extrusor (U1 Spool Spec v1). */
