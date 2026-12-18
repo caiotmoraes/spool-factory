@@ -1,12 +1,13 @@
-name: Publish public release
+name: Publish public release (legacy 1.8 beta, disabled)
+# Desativado: este workflow publicava a beta 1.8.0 a partir de downloads/, que foi removido.
+# As releases atuais (2.x) são publicadas manualmente. Mantido só para histórico.
 on:
   workflow_dispatch:
-  push:
-    paths: ['downloads/**', 'RELEASE_NOTES.md', '.github/workflows/publish-release.yml']
 permissions:
   contents: write
 jobs:
   release:
+    if: false  # nunca publica: os arquivos de downloads/ não existem mais
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
