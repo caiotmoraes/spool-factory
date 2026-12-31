@@ -1,3 +1,10 @@
+## 2.1.0 (unreleased)
+
+- Expressive theme, a four-channel grid and larger inventory controls.
+- Preserve form entries when the catalog arrives late.
+- Optional GitHub update checks with download integrity and signing certificate verification.
+- New signing key. See [migration notes](RELEASE_NOTES.md).
+
 ## 2.0.3 — vínculo extrusor → rolo no Spoolman
 
 Correção do teste de 18/11/2026: depois de ler a tag e inserir (ou de "Ativar no alimentador"), o rolo aparecia na U1 mas `filament_spool_id` ficava 0 e o Spoolman não descontava. `filament_detect/set` e `spoollink/set` não gravam o vínculo; quem grava é o `SET_SPOOL_ID` do SpoolLink. Agora, nos dois fluxos (igual ao U1 Factory Display v0.7.1):

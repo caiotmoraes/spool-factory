@@ -64,9 +64,21 @@ function applyStatic(){
 }
 function put(id,html){const e=$(id);if(e&&e._h!==html){e.innerHTML=html;e._h=html;}}
 let toastTimer=0;function toast(msg){const e=$('toast');e.textContent=msg;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),3500);}
-function openModal(html){$('sheet').innerHTML=html;$('modal').hidden=false;applyStatic();}
-function closeModal(){$('modal').hidden=true;$('sheet').innerHTML='';if(bindId){bindId=0;call('registration',false);}if(createForm){createForm=null;call('registration',false);}}
-function showTab(name){tab=name;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='tab-'+name);if(name==='settings')fillSettings();if(name==='stock'&&!catalog)call('catalog');render();window.scrollTo(0,0);}
+let modalOrigin;
+function openModal(html){
+ if($('modal').hidden)modalOrigin=document.activeElement;
+ $('sheet').innerHTML=html;$('modal').hidden=false;applyStatic();
+ const sheet=$('sheet');
+ sheet.scrollTop=0;
+ sheet.tabIndex=-1;
+ sheet.focus({preventScroll:true});
+}
+function closeModal(){
+ $('modal').hidden=true;
+ if(modalOrigin?.isConnected)modalOrigin.focus({preventScroll:true});
+ modalOrigin=null;
+ $('sheet').innerHTML='';if(bindId){bindId=0;call('registration',false);}if(createForm){createForm=null;call('registration',false);}}
+function showTab(name){tab=name;document.querySelectorAll('nav button').forEach(b=>{const current=b.dataset.tab===name;b.classList.toggle('on',current);b.setAttribute?.('aria-current',current?'page':'false');});document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='tab-'+name);if(name==='settings')fillSettings();if(name==='stock'&&!catalog)call('catalog');render();window.scrollTo(0,0);}
 window.showTab=showTab;
 
 /* ---------- Banner ---------- */
@@ -174,9 +186,9 @@ function renderStock(){
  $('stock-list').classList.toggle('compact',filt.compact);
  put('stock-updated',state.stockAt?esc(t('common.updated_at',{time:new Date(state.stockAt).toLocaleTimeString(lang==='pt'?'pt-BR':'en-US',{hour:'2-digit',minute:'2-digit'})})):'');
  put('stock-list',list.length?list.map(s=>{const cs=colors(s),g=grams(s),low=g!=null&&g<LOW;
-  return `<div class="item" data-spool="${s.id}"><div class="sw" style="background:${swatch(cs)}"></div><div class="main"><div class="title">${esc((s.filament?.material||'')+'  '+(s.filament?.vendor?.name||''))}</div>
+  return `<button type="button" class="item" data-spool="${s.id}"><div class="sw" style="background:${swatch(cs)}"></div><div class="main"><div class="title">${esc((s.filament?.material||'')+'  '+(s.filament?.vendor?.name||''))}</div>
   <div class="t2 small">${esc(s.filament?.name||colorName(cs))}</div>
-  <div class="meta"><span class="${low?'low':''}">#${s.id}</span><span class="${low?'low':''}">${g==null?'— g':g+' g'}</span><span>${esc(s.location||t('stock.no_location'))}</span>${s.archived?`<span class="badge">${esc(t('stock.archived_badge'))}</span>`:''}${low?`<span class="badge low">${esc(t('stock.low_badge'))}</span>`:''}</div></div></div>`;}).join(''):`<p class="muted">${esc(t('stock.empty'))}</p>`);
+  <div class="meta"><span class="${low?'low':''}">#${s.id}</span><span class="${low?'low':''}">${g==null?'— g':g+' g'}</span><span>${esc(s.location||t('stock.no_location'))}</span>${s.archived?`<span class="badge">${esc(t('stock.archived_badge'))}</span>`:''}${low?`<span class="badge low">${esc(t('stock.low_badge'))}</span>`:''}</div></div></button>`;}).join(''):`<p class="muted">${esc(t('stock.empty'))}</p>`);
 }
 function openDetail(id){
  const s=stockById(id);if(!s)return;detailId=id;const f=s.filament||{},cs=colors(s),u=spoolUids(s),g=grams(s);
@@ -194,12 +206,12 @@ function openDetail(id){
  <button class="primary" data-act="assign" ${s.archived?'disabled':''}><i class="i">&#xf0c1;</i> ${esc(t('assign.title'))}</button></div>`);
 }
 function openEdit(id){const s=stockById(id);if(!s)return;
- openModal(`<h2>${esc(t('common.edit'))} · #${id}</h2><label>${esc(t('field.remaining'))}</label><input id="e-rem" type="number" min="0" step="1" value="${grams(s)??''}">
- <label>${esc(t('field.location'))}</label><input id="e-loc" maxlength="64" value="${esc(s.location||'')}"><label>${esc(t('field.comment'))}</label><textarea id="e-com" maxlength="1024" rows="3">${esc(s.comment||'')}</textarea>
+ openModal(`<h2>${esc(t('common.edit'))} · #${id}</h2><label for="e-rem">${esc(t('field.remaining'))}</label><input id="e-rem" type="number" min="0" step="1" value="${grams(s)??''}">
+ <label for="e-loc">${esc(t('field.location'))}</label><input id="e-loc" maxlength="64" value="${esc(s.location||'')}"><label for="e-com">${esc(t('field.comment'))}</label><textarea id="e-com" maxlength="1024" rows="3">${esc(s.comment||'')}</textarea>
  <div class="actions"><button data-act="close">${esc(t('common.back'))}</button><button class="primary" data-act="edit-save">${esc(t('common.save'))}</button></div>`);}
 function openBind(id){bindId=id;call('registration',true);
  openModal(`<h2>${esc(t('bind.title'))}</h2><div class="reader" style="margin:16px 0"><i class="i big">&#xf519;</i><p>${esc(t('bind.tap',{id}))}</p></div>
- <label>UID</label><input id="b-uid" autocomplete="off" placeholder="04A1B2C3D4E5F6"><div class="actions"><button data-act="close">${esc(t('common.cancel'))}</button><button class="primary" data-act="bind-save">${esc(t('bind.title'))}</button></div>`);}
+ <label for="b-uid">UID</label><input id="b-uid" autocomplete="off" placeholder="04A1B2C3D4E5F6"><div class="actions"><button data-act="close">${esc(t('common.cancel'))}</button><button class="primary" data-act="bind-save">${esc(t('bind.title'))}</button></div>`);}
 function openAssign(id){const s=stockById(id);
  openModal(`<h2>${esc(t('assign.title'))}</h2><p class="t2">${esc(s?label(s):'#'+id)}</p><p>${esc(t('assign.pick'))}</p>
  <div class="feeders">${[0,1,2,3].map(i=>{const f=feeder(i);return `<button data-assign="${i}" data-id="${id}" ${f.present?'':'disabled'}>T${i+1}<br><span class="small t2">${esc(f.present?(f.mat||t('feeder.unidentified')):t('feeder.empty'))}</span></button>`;}).join('')}</div>
@@ -209,27 +221,27 @@ function openPicker(uid){pickUid=uid;const list=(state.stock||[]).filter(s=>!s.a
  <div class="actions"><button data-act="close">${esc(t('common.back'))}</button></div>`);}
 function openDelete(sp){deleteId=sp.id;
  openModal(`<h2>${esc(t('delete.title'))} · #${sp.id}</h2><p><b>${esc(label(sp))}</b></p><p class="t2">${esc(t('delete.body'))}</p>
- <label>${esc(t('delete.hint'))}</label><input id="d-id" inputmode="numeric" autocomplete="off">
+ <label for="d-id">${esc(t('delete.hint'))}</label><input id="d-id" inputmode="numeric" autocomplete="off">
  <div class="actions"><button data-act="close">${esc(t('common.cancel'))}</button><button class="danger" id="d-go" data-act="delete-go" disabled>${esc(t('delete.button'))}</button></div>`);}
 function openCreate(uid){
  createForm={uid:uid||''};call('registration',true);if(!catalog)call('catalog');
  const fil=(catalog?.filaments||[]).slice().sort((a,b)=>String(a.vendor?.name).localeCompare(b.vendor?.name)||String(a.name).localeCompare(b.name));
  openModal(`<h2>${esc(t('create.title'))}</h2>
- <label>${esc(t('create.tag_optional'))}</label><input id="n-uid" value="${esc(uid||'')}" placeholder="${esc(t('nfc.tap'))}" autocomplete="off">
- <label>${esc(t('create.catalog'))}</label><select id="n-fil"><option value="0">${esc(t('create.new_filament'))}</option>${fil.map(f=>`<option value="${f.id}">${esc((f.vendor?.name||'')+' · '+(f.material||'')+' · '+(f.name||''))}</option>`).join('')}</select>
- <div id="n-new"><label>${esc(t('field.vendor'))}</label><input id="n-vendor" maxlength="64"><label>${esc(t('field.name'))}</label><input id="n-name" maxlength="64">
- <label>${esc(t('field.material'))}</label><input id="n-material" maxlength="64" placeholder="PLA"><label>${esc(t('field.colors'))}</label><input id="n-colors" placeholder="FFFFFF">
- <label>${esc(t('field.direction'))}</label><select id="n-dir"><option value="coaxial">${esc(t('field.coaxial'))}</option><option value="longitudinal">${esc(t('field.longitudinal'))}</option></select>
- <div class="filters" style="grid-template-columns:1fr 1fr"><div><label>${esc(t('field.density'))}</label><input id="n-density" type="number" step="0.01" value="1.24"></div><div><label>${esc(t('field.diameter'))}</label><input id="n-diameter" type="number" step="0.01" value="1.75"></div></div></div>
- <div class="filters" style="grid-template-columns:1fr 1fr"><div><label>${esc(t('field.initial'))}</label><input id="n-initial" type="number" value="1000"></div><div><label>${esc(t('field.remaining'))}</label><input id="n-remaining" type="number" value="1000"></div></div>
- <label>${esc(t('field.location'))}</label><input id="n-location" maxlength="64"><label>${esc(t('field.comment'))}</label><textarea id="n-comment" rows="2" maxlength="1024"></textarea>
+ <label for="n-uid">${esc(t('create.tag_optional'))}</label><input id="n-uid" value="${esc(uid||'')}" placeholder="${esc(t('nfc.tap'))}" autocomplete="off">
+ <label for="n-fil">${esc(t('create.catalog'))}</label><select id="n-fil"><option value="0">${esc(t('create.new_filament'))}</option>${fil.map(f=>`<option value="${f.id}">${esc((f.vendor?.name||'')+' · '+(f.material||'')+' · '+(f.name||''))}</option>`).join('')}</select>
+ <div id="n-new"><label for="n-vendor">${esc(t('field.vendor'))}</label><input id="n-vendor" maxlength="64"><label for="n-name">${esc(t('field.name'))}</label><input id="n-name" maxlength="64">
+ <label for="n-material">${esc(t('field.material'))}</label><input id="n-material" maxlength="64" placeholder="PLA"><label for="n-colors">${esc(t('field.colors'))}</label><input id="n-colors" placeholder="FFFFFF">
+ <label for="n-dir">${esc(t('field.direction'))}</label><select id="n-dir"><option value="coaxial">${esc(t('field.coaxial'))}</option><option value="longitudinal">${esc(t('field.longitudinal'))}</option></select>
+ <div class="filters" style="grid-template-columns:1fr 1fr"><div><label for="n-density">${esc(t('field.density'))}</label><input id="n-density" type="number" step="0.01" value="1.24"></div><div><label for="n-diameter">${esc(t('field.diameter'))}</label><input id="n-diameter" type="number" step="0.01" value="1.75"></div></div></div>
+ <div class="filters" style="grid-template-columns:1fr 1fr"><div><label for="n-initial">${esc(t('field.initial'))}</label><input id="n-initial" type="number" value="1000"></div><div><label for="n-remaining">${esc(t('field.remaining'))}</label><input id="n-remaining" type="number" value="1000"></div></div>
+ <label for="n-location">${esc(t('field.location'))}</label><input id="n-location" maxlength="64"><label for="n-comment">${esc(t('field.comment'))}</label><textarea id="n-comment" rows="2" maxlength="1024"></textarea>
  <div class="actions"><button data-act="close">${esc(t('common.cancel'))}</button><button class="primary" data-act="create-save">${esc(t('common.save'))}</button></div>`);
  $('n-fil').addEventListener('change',()=>$('n-new').hidden=$('n-fil').value!=='0');
 }
 
 /* ---------- NFC ---------- */
 function renderNfc(){
- const quiet=state.phase||state.tag||(state.kind&&state.kind!=='info');
+ const quiet=state.message===t('nfc.tap')||state.phase||state.tag||(state.kind&&state.kind!=='info');
  put('nfc-status',esc(state.nfcHardware===false?t('uid.unsupported'):state.nfc===false?t('nfc.off'):quiet?'':(state.message||'')));
  $('nfc-onoff').hidden=state.nfc!==false||state.nfcHardware===false;
  const tag=state.tag;let html='';
@@ -281,7 +293,10 @@ function render(){
 }
 window.updateApp=v=>{const prev=lang;state=v||{};const next=state.language==='en'?'en':'pt';if(next!==prev){lang=next;applyStatic();document.querySelectorAll('[id]').forEach(e=>{e._h=undefined;});}render();};
 window.inventoryResult=r=>{
- if(r.catalog){catalog=r.catalog;if(createForm&&!$('modal').hidden&&$('n-fil')&&$('n-fil').options.length<=1){const u=$('n-uid').value;openCreate(u);}return;}
+ if(r.catalog){catalog=r.catalog;if(createForm&&!$('modal').hidden&&$('n-fil')&&$('n-fil').options.length<=1){const picker=$('n-fil');
+   for(const f of (catalog.filaments||[]).slice().sort((a,b)=>String(a.vendor?.name).localeCompare(b.vendor?.name)||String(a.name).localeCompare(b.name))){
+    picker.add(new Option([f.vendor?.name,f.material,f.name].join(' · '),String(f.id)));
+   }}return;}
  if(r.deletePreview){openDelete(r.deletePreview);return;}
  if(r.cancelled)return;
  if(r.message)toast(r.message);
@@ -298,6 +313,9 @@ if(typeof document!=='undefined'&&document.getElementById('nav')){
  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
  $('estop').addEventListener('click',()=>call('control','estop',0,0));
  $('stock-refresh').addEventListener('click',()=>call('action','inventoryRefresh'));
+ $('auto-updates').checked=call('automaticUpdates')!==false;
+ $('auto-updates').addEventListener('change',e=>call('setAutomaticUpdates',e.target.checked));
+ $('check-updates').addEventListener('click',()=>call('checkUpdates'));
  $('stock-new').addEventListener('click',()=>openCreate(''));
  $('search').addEventListener('input',e=>{filt.q=e.target.value;renderStock();});
  for(const [id,key] of [['f-material','material'],['f-vendor','vendor'],['f-location','location'],['f-sort','sort']])$(id).addEventListener('change',e=>{filt[key]=e.target.value;renderStock();});

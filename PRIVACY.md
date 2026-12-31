@@ -13,3 +13,7 @@ API keys are stored in app-private preferences, not an Android Keystore-backed e
 **Share diagnostic** opens Android's share sheet only when you request it. A diagnostic includes device model/Android version, printer state, spool names/IDs/UIDs and recent app history. It excludes the configured API keys. Review that information before posting it publicly. Do not include your API keys, private IP addresses, account details or unsanitized diagnostics in GitHub issues.
 
 Uninstalling the app deletes its local settings and cache. It does not delete spools from Spoolman or reset the printer.
+
+## GitHub updates (direct APK distribution)
+
+On launch, the app checks the public GitHub releases API at most once per 24 hours by default. Turn this off or check manually in Settings → Updates. GitHub receives ordinary network metadata including the IP address and app user agent. Version comparison happens locally. No printer details, inventory, API keys or NFC identifiers are included. Downloading an APK requires explicit approval. Android controls installation. The app stores the last check time, preference and a verified APK in local app storage or cache.

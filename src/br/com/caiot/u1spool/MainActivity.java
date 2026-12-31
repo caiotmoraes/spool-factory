@@ -18,6 +18,11 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
     private final Handler ui=new Handler(Looper.getMainLooper());
     private NfcAdapter nfc;
     private WebView web;
+    private AppUpdates updates;
+    @Override public void onWindowFocusChanged(boolean focus){
+        super.onWindowFocusChanged(focus);
+        if(focus && updates!=null)updates.focused();
+    }
     private boolean ready;
     private JSONObject deleteCandidate;
     private volatile boolean registrationMode;
@@ -25,8 +30,8 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
     private JSONArray managerStock;
     private long managerStockAt;
     private final java.util.concurrent.ExecutorService inventoryWork=java.util.concurrent.Executors.newSingleThreadExecutor();
-    /** Tema claro do display (spec/tokens.json: bg #F2F0EC). */
-    private static final int BG=0xfff2f0ec;
+    /** Tema claro do display (spec/tokens.json: bg #F5F1FF). */
+    private static final int BG=0xfff5f1ff;
     private SharedPreferences prefs(){return getSharedPreferences("config",0);}
     private String printerHost(){SharedPreferences p=prefs();String m=p.getString("printer","");return m.isEmpty()?p.getString("discovered",""):m;}
     private Api inventoryApi(){SharedPreferences p=prefs();return new Api(printerHost(),p.getString("spoolman",""),p.getString("printerKey",""),p.getString("spoolKey",""));}
@@ -79,6 +84,7 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
             if(bars!=null)bars.setSystemBarsAppearance(WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
         }
         WebSettings ws=web.getSettings();ws.setJavaScriptEnabled(true);ws.setAllowFileAccess(false);ws.setAllowContentAccess(false);ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);ws.setJavaScriptCanOpenWindowsAutomatically(false);ws.setSupportMultipleWindows(false);
+        updates=new AppUpdates(this,versionName());
         web.addJavascriptInterface(new Bridge(),"Native");
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
@@ -90,7 +96,7 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
                     return new WebResourceResponse(mime(name),"UTF-8",getAssets().open(name));
                 }catch(Exception e){return new WebResourceResponse("text/plain","UTF-8",404,"Not found",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));}
             }
-            @Override public void onPageFinished(WebView v,String url){ready=true;render();}
+            @Override public void onPageFinished(WebView v,String url){ready=true;render();updates.check(false);}
         });
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
         if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},4);
@@ -104,6 +110,9 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
         new AlertDialog.Builder(MainActivity.this).setTitle(title).setMessage(body).setNegativeButton(L10n.t("common.back"),null).setPositiveButton(ok,(d,w)->action.run()).show();
     }
     public final class Bridge {
+        @JavascriptInterface public boolean automaticUpdates(){return updates.automatic();}
+        @JavascriptInterface public void setAutomaticUpdates(boolean on){updates.automatic(on);}
+        @JavascriptInterface public void checkUpdates(){runOnUiThread(()->updates.check(true));}
         @JavascriptInterface public String settingsData(){
             SharedPreferences p=prefs();
             try{return new JSONObject().put("printer",p.getString("printer","")).put("discovered",p.getString("discovered","")).put("spoolman",p.getString("spoolman","")).put("printerKey",p.getString("printerKey","")).put("spoolKey",p.getString("spoolKey","")).put("timeout",p.getInt("timeout",180)).put("languagePreference",p.getString("language","auto")).put("language",L10n.resolve(p.getString("language","auto"),Locale.getDefault().getLanguage())).put("version",versionName()).toString();}catch(Exception e){return "{}";}
@@ -216,7 +225,7 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
     private void command(String action){if(SpoolService.running)startService(new Intent(this,SpoolService.class).setAction(action));}
     @Override protected void onResume(){super.onResume();if(nfc!=null){Bundle opts=new Bundle();opts.putInt(NfcAdapter.EXTRA_READER_PRESENCE_CHECK_DELAY,250);nfc.enableReaderMode(this,this,NfcAdapter.FLAG_READER_NFC_A|NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK,opts);}web.onResume();ui.post(refresh);}
     @Override protected void onPause(){ui.removeCallbacks(refresh);if(nfc!=null)nfc.disableReaderMode(this);web.onPause();super.onPause();}
-    @Override protected void onDestroy(){ui.removeCallbacks(refresh);inventoryWork.shutdownNow();web.removeJavascriptInterface("Native");web.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){updates.stop();ui.removeCallbacks(refresh);inventoryWork.shutdownNow();web.removeJavascriptInterface("Native");web.destroy();super.onDestroy();}
     @Override public void onTagDiscovered(Tag tag){
         byte[] bytes=tag.getId();if(bytes==null||(bytes.length!=4&&bytes.length!=7&&bytes.length!=10)){runOnUiThread(()->toast(L10n.t("uid.unsupported")));return;}
         StringBuilder b=new StringBuilder();for(byte v:bytes)b.append(String.format(Locale.ROOT,"%02X",v&255));String uid=b.toString();
