@@ -1,18 +1,26 @@
 # U1 Companion
 
-*Formerly Spool Factory. The Android package `br.com.caiot.u1spool` is unchanged, so it installs as an update over the previous app.*
+*Formerly Spool Factory · Android package `br.com.caiot.u1spool`*
 
 **Turn your Android phone into an external NFC spool reader for the Snapmaker U1.**
 
 [Download APK](https://github.com/caiotmoraes/spool-factory/releases/latest) · [Website](https://caiotmoraes.github.io/spool-factory/) · [Português](README.pt-BR.md) · [Report a bug](https://github.com/caiotmoraes/spool-factory/issues)
 
-> **2.0.0:** same look, tabs, flows and texts as [U1 Factory Display](https://github.com/caiotmoraes/u1-factory-display) v0.7.0 (U1 Spool Spec v1) — light theme, Home/Control/Warehouse/NFC/Settings, automatic U1 discovery and Spoolman through the U1 proxy. See [CHANGELOG.md](CHANGELOG.md). Since 2.0 the interface uses the light, clean theme of the U1 Factory Display: off-white background, white cards, Montserrat and a soft blue accent.
+## 2.1.0 · Expressive
 
-<img src="docs/assets/u1-companion-home.png" alt="U1 Companion Home tab in the light, clean theme: print progress, filaments T1–T4 and temperatures. Illustrative data." width="300">
+See print progress and all four spools at a glance. Warehouse keeps new spool details intact when the catalog arrives late. **Settings → Updates** lets you check GitHub manually or automatically at launch, at most once per day.
+
+| Home | Warehouse | Updates |
+| :---: | :---: | :---: |
+| ![Print progress and four feeder cards](screenshots/2.1.0/home.png) | ![Spool inventory and low weight warning](screenshots/2.1.0/warehouse.png) | ![Automatic and manual update controls](screenshots/2.1.0/updates.png) |
+
+Browser captures of the bundled UI with sample data. [Read the 2.1.0 release notes](RELEASE_NOTES.md).
+
+> **Signing key change:** The public 2.0.3 APK and the new 2.1.0 build have different signatures. Save your connection settings and credentials before removing an incompatible build. Uninstalling erases local data.
 
 ## Ecosystem
 
-The app and the U1 Factory Display are a pair: same flows, copy (`spec/strings.json`, pt and en) and canonical `card_uids` format (`"A,B"`, uppercase hex). Compatible versions: **app 2.0.3 ↔ display v0.7.1**.
+The app and the U1 Factory Display are a pair: same flows, copy (`spec/strings.json`, pt and en) and canonical `card_uids` format (`"A,B"`, uppercase hex). Compatible versions: **app 2.1.0 ↔ display v0.7.1**.
 
 - This repo: Android app that uses the phone's NFC reader.
 - Companion display: [U1 Factory Display](https://github.com/caiotmoraes/u1-factory-display) — Waveshare ESP32-S3 panel (Wi-Fi + PN532), the same five tabs.
@@ -23,7 +31,7 @@ Both talk to the Snapmaker U1 over Moonraker (`:7125`), using the Spoolman proxy
 flowchart LR
   U1["U1<br/>Klipper / Moonraker :7125<br/>+ Spoolman proxy + SpoolLink"]
   D["U1 Factory Display v0.7.1<br/>ESP32-S3 · Wi-Fi · PN532 NFC"]
-  A["U1 Companion 2.0.3<br/>Android · phone NFC"]
+  A["U1 Companion 2.1.0<br/>Android · phone NFC"]
   S["shared spec/<br/>strings.json<br/>card_uids format A,B"]
   D --> U1
   A --> U1
@@ -66,7 +74,7 @@ Version 1.4 removes background metadata repairs/clears and discards historical i
 
 ## Install and configure
 
-1. Download the APK from the [latest release](https://github.com/caiotmoraes/spool-factory/releases/latest) (currently `Spool-Factory-2.0.3.apk`; the file name still uses the former name) to your phone and open it. Allow installation from your browser/file manager when Android asks.
+1. Download the APK from the [latest release](https://github.com/caiotmoraes/spool-factory/releases/latest) to your phone and open it. Allow installation from your browser/file manager when Android asks.
 2. Open the app. The connection settings appear on first use. There are **no preconfigured printer IPs or accounts**.
 3. Enter your **U1 address** and **Spoolman address**. Examples: `192.168.1.50` and `http://spoolman.local:7912`. Bare IPs/hostnames are accepted; an explicit `https://` address is preserved. Use the actual port for your deployment.
 4. Enter API keys if your deployments require them. Tap **Testar**, then **Salvar**.
@@ -122,12 +130,6 @@ Select an existing filament or enter manufacturer, name/finish, material, up to 
 In a spool's details, edit its weight/location/notes, add NFC, choose a feeder, or delete that spool. Leave the edit weight blank to preserve live consumption. Deletion asks for its exact number and is blocked for a spool still indicated in a feeder or pending association in the last U1 state received. The app does not know other printers' assignments. Deletion is permanent in Spoolman; it leaves the manufacturer and filament definition intact.
 
 Legacy Spoolman does not provide one transaction for manufacturer + filament + spool creation, nor a cross-client uniqueness lock for the custom UID field. After a network failure, refresh and inspect the stock before repeating. Writes are not retried automatically.
-
-## More views
-
-Screenshots below use illustrative inventory and connection addresses.
-
-<img src="docs/assets/u1-companion-warehouse.png" alt="U1 Companion Warehouse with sample inventory" width="300"> <img src="docs/assets/u1-companion-settings.png" alt="U1 Companion Settings with example addresses" width="300">
 
 ## Language
 

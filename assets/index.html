@@ -9,14 +9,14 @@
 </head>
 <body>
 <nav id="nav">
- <button data-tab="home" class="on"><i class="i">&#xf015;</i><span data-t="nav.home"></span></button>
+ <button data-tab="home" aria-current="page" class="on"><i class="i">&#xf015;</i><span data-t="nav.home"></span></button>
  <button data-tab="control"><i class="i">&#xf1de;</i><span data-t="nav.control"></span></button>
  <button data-tab="stock"><i class="i">&#xf1b2;</i><span data-t="nav.stock"></span></button>
  <button data-tab="nfc"><i class="i">&#xf519;</i><span data-t="nav.nfc"></span></button>
  <button data-tab="settings"><i class="i">&#xf013;</i><span data-t="nav.settings"></span></button>
 </nav>
 <main>
- <div id="banner"></div>
+ <div id="banner" role="status"></div>
 
  <section id="tab-home">
   <div class="grid home-grid">
@@ -78,11 +78,17 @@
    <p class="small" id="s-result"></p>
   </div>
   <div class="card"><div class="row"><h2 class="spacer" data-t="log.title"></h2><button id="s-share" data-t="set.share"></button></div><ul class="log" id="log"></ul></div>
+  <div class="card">
+   <h2 data-t="updates.title"></h2>
+   <label class="row" style="display:flex;min-height:48px"><input style="width:22px;height:22px;accent-color:var(--accent)" type="checkbox" id="auto-updates"><span data-t="updates.auto"></span></label>
+   <p class="small t2" data-t="updates.info"></p>
+   <button class="primary" id="check-updates" data-t="updates.check"></button>
+  </div>
   <div class="card"><h2 data-t="set.about"></h2><p class="t2" id="about"></p><button id="s-firmware" data-t="set.firmware"></button></div>
  </section>
 </main>
-<div id="modal" hidden><div class="sheet" id="sheet"></div></div>
-<div id="toast"></div>
+<div id="modal" role="dialog" aria-modal="true" hidden><div class="sheet" id="sheet"></div></div>
+<div id="toast" aria-live="polite"></div>
 <script src="i18n-data.js"></script>
 <script src="app.js"></script>
 </body>

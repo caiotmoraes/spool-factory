@@ -48,17 +48,29 @@ cp spec/strings.json assets/strings.json
 
 if [ "${1:-}" = "--test" ]; then
   rm -rf build/tests; mkdir -p build/tests
-  "$JAVAC" -encoding UTF-8 -cp "$TOOLS/json.jar" -d build/tests src/br/com/caiot/u1spool/{EdgeDetector,Api,AssociationLedger,InventoryManager,ConnectionConfig,L10n}.java tests/{EdgeDetectorTest,ApiTest,AssociationLedgerTest,InventoryManagerTest,L10nTest,SpecFixturesTest,LinkTest}.java
-  for t in EdgeDetectorTest ApiTest AssociationLedgerTest InventoryManagerTest L10nTest SpecFixturesTest LinkTest; do "$JAVA" -cp "build/tests:$TOOLS/json.jar" "br.com.caiot.u1spool.$t"; done
+  "$JAVAC" -encoding UTF-8 -cp "$TOOLS/json.jar" -d build/tests src/br/com/caiot/u1spool/{EdgeDetector,Api,AssociationLedger,InventoryManager,ConnectionConfig,L10n,ReleaseFeed}.java tests/{EdgeDetectorTest,ApiTest,AssociationLedgerTest,InventoryManagerTest,L10nTest,SpecFixturesTest,LinkTest,ReleaseFeedTest}.java
+  for t in EdgeDetectorTest ApiTest AssociationLedgerTest InventoryManagerTest L10nTest SpecFixturesTest LinkTest ReleaseFeedTest; do "$JAVA" -cp "build/tests:$TOOLS/json.jar" "br.com.caiot.u1spool.$t"; done
   node tests/ui-test.cjs
   if [ -d "$TOOLS/ui-test/node_modules/playwright-core" ]; then SPOOL_TOOLS_DIR="$TOOLS" node tests/ui-browser-test.cjs; else echo "(UI no navegador: npm install --prefix \"$TOOLS/ui-test\" playwright-core)"; fi
 fi
 
 VERSION=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml | head -1)
-OUT="release/Spool-Factory-$VERSION.apk"
+# EXPRESSIVE_PREVIEW=1 installs side by side without replacing the signed app.
+DEST=release
+MANIFEST=AndroidManifest.xml
+OPTIONS=()
+if [ "${EXPRESSIVE_PREVIEW:-0}" = 1 ]; then
+  DEST=build/preview
+  MANIFEST=build/preview.xml
+  OPTIONS=(--rename-manifest-package br.com.caiot.u1spool.expressive)
+  mkdir -p "$DEST"
+  sed -e 's/u1spool.updates/u1spool.expressive.updates/' -e 's/U1 Companion/Spool Expressive/' -e "s/versionName=\"$VERSION\"/versionName=\"$VERSION-expressive\"/" AndroidManifest.xml > "$MANIFEST"
+  VERSION="$VERSION-expressive"
+fi
+OUT="$DEST/Spool-Factory-$VERSION.apk"
 rm -rf build/generated build/classes build/dex; mkdir -p build/generated build/classes build/dex release signing
 "$BT/aapt2" compile --dir res -o build/resources.zip
-"$BT/aapt2" link -o build/unsigned.apk --manifest AndroidManifest.xml -I "$ANDROID" -A assets --java build/generated build/resources.zip
+"$BT/aapt2" link -o build/unsigned.apk --manifest "$MANIFEST" "${OPTIONS[@]}" -I "$ANDROID" -A assets --java build/generated build/resources.zip
 find src build/generated -name '*.java' > build/sources.txt
 "$JAVAC" -encoding UTF-8 -source 8 -target 8 -nowarn -classpath "$ANDROID" -d build/classes @build/sources.txt
 "$JDK/bin/jar" cf build/classes.jar -C build/classes .
@@ -74,8 +86,8 @@ if [ -z "${SPOOL_SIGNING_KEY:-}" ]; then
 fi
 : "${SPOOL_SIGNING_PASSWORD:?Defina SPOOL_SIGNING_PASSWORD para a chave escolhida.}"
 "$JAVA" -jar "$BT/lib/apksigner.jar" sign --ks "$KEY" --ks-pass env:SPOOL_SIGNING_PASSWORD --key-pass env:SPOOL_SIGNING_PASSWORD --ks-key-alias "$ALIAS" --out "$OUT" build/aligned.apk
-"$JAVA" -jar "$BT/lib/apksigner.jar" verify --verbose "$OUT" | head -5
-"$BT/aapt2" dump badging "$OUT" | head -3
-cp "$OUT" release/Spool-Factory.apk
-(cd release && sha256sum Spool-Factory.apk > SHA256SUMS.txt)
+"$JAVA" -jar "$BT/lib/apksigner.jar" verify --verbose "$OUT" | sed -n '1,5p'
+"$BT/aapt2" dump badging "$OUT" | sed -n '1,3p'
+cp "$OUT" "$DEST"/Spool-Factory.apk
+(cd "$DEST" && sha256sum Spool-Factory.apk > SHA256SUMS.txt)
 echo "APK: $OUT ($(wc -c < "$OUT") bytes)"

@@ -276,6 +276,42 @@ window.STRINGS={
   "pt": "Associação não confirmada pela U1. Confira o T{ch} e leia a tag novamente.",
   "en": "The U1 did not confirm the assignment. Check T{ch} and read the tag again."
  },
+ "nfc.linking": {
+  "pt": "Vinculando o rolo #{id} ao T{ch} na U1…",
+  "en": "Linking spool #{id} to T{ch} on the U1…"
+ },
+ "nfc.link_failed": {
+  "pt": "A U1 recusou o vínculo do T{ch}: {msg}",
+  "en": "The U1 rejected the T{ch} link: {msg}"
+ },
+ "nfc.link_not_confirmed": {
+  "pt": "A U1 não confirmou o rolo #{id} no T{ch}. Confira e leia a tag novamente.",
+  "en": "The U1 did not confirm spool #{id} on T{ch}. Check it and read the tag again."
+ },
+ "nfc.location_saving": {
+  "pt": "Salvando o local no Spoolman…",
+  "en": "Saving the location in Spoolman…"
+ },
+ "nfc.location_failed": {
+  "pt": "T{ch} vinculado na U1, mas o Spoolman não salvou o local: {msg}",
+  "en": "T{ch} linked on the U1, but Spoolman did not save the location: {msg}"
+ },
+ "nfc.linked_saved": {
+  "pt": "Associado ao T{ch}: {spool} · local salvo no Spoolman",
+  "en": "Assigned to T{ch}: {spool} · location saved in Spoolman"
+ },
+ "link.not_confirmed": {
+  "pt": "A U1 não confirmou o rolo #{id} no T{ch}. Confira o alimentador e tente de novo.",
+  "en": "The U1 did not confirm spool #{id} on T{ch}. Check the feeder and try again."
+ },
+ "link.previous_stored": {
+  "pt": "Rolo #{id} saiu do T{ch} · local: Armazém",
+  "en": "Spool #{id} left T{ch} · location: Armazém"
+ },
+ "link.previous_failed": {
+  "pt": "Não atualizei o local do rolo anterior do T{ch}: {msg}",
+  "en": "Could not update the previous T{ch} spool location: {msg}"
+ },
  "nfc.already_in": {
   "pt": "Este rolo já está no T{ch}.",
   "en": "This spool is already in T{ch}."
@@ -967,5 +1003,62 @@ window.STRINGS={
  "color.beige": {
   "pt": "Bege",
   "en": "Beige"
+ },
+ "updates.title": {
+  "pt": "Atualizações",
+  "en": "Updates"
+ },
+ "updates.auto": {
+  "pt": "Verificar automaticamente",
+  "en": "Check automatically"
+ },
+ "updates.info": {
+  "pt": "Ao abrir, consulta o GitHub no máximo uma vez a cada 24 horas. O download só começa com sua autorização.",
+  "en": "Checks GitHub on launch at most once every 24 hours. Downloads only with your permission."
+ },
+ "updates.check": {
+  "pt": "Verificar agora",
+  "en": "Check now"
+ },
+ "updates.checking": {
+  "pt": "Consultando o GitHub…",
+  "en": "Checking GitHub…"
+ },
+ "updates.current": {
+  "pt": "Você já está na versão mais recente disponível.",
+  "en": "You’re up to date."
+ },
+ "updates.available": {
+  "pt": "Nova versão",
+  "en": "New version"
+ },
+ "updates.install": {
+  "pt": "Atualizar agora",
+  "en": "Update now"
+ },
+ "updates.hint": {
+  "pt": "O Android pedirá confirmação após a verificação do APK.",
+  "en": "Android will ask for confirmation after APK verification."
+ },
+ "updates.permission": {
+  "pt": "Permita instalar apps desta fonte. Ao voltar, confirme a atualização novamente.",
+  "en": "Allow installs from this source. Confirm the update again when you return."
+ },
+ "updates.downloading": {
+  "pt": "Baixando e verificando o APK…",
+  "en": "Downloading and verifying the APK…"
+ },
+ "updates.failed": {
+  "pt": "Não foi possível concluir. Confira a conexão e tente novamente em Ajustes.",
+  "en": "Could not complete the update check or download. Check your connection and retry in Settings."
+ },
+ "updates.invalid": {
+  "pt": "APK rejeitado. Confira a integridade, a versão e a assinatura.",
+  "en": "APK rejected. Check integrity, version and signature."
+ },
+ "updates.preview": {
+  "pt": "Atualizações disponíveis apenas na edição principal.",
+  "en": "Updates are only available for the main edition."
  }
-};
+}
+;
