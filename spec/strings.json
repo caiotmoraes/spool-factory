@@ -112,8 +112,12 @@
   "en": "The printer is not ready."
  },
  "conn.external_required": {
-  "pt": "Selecione Filament Detection = External no Firmware Config antes de associar ou carregar rolos. Leitores internos podem apagar os dados.",
-  "en": "Select Filament Detection = External in Firmware Config before linking or loading spools. Internal readers may erase the data."
+  "pt": "Para associar este rolo pelo app, selecione Filament Detection = External no Firmware Config. Carregar e retirar filamento manualmente não exige essa mudança.",
+  "en": "To link this spool from the app, set Filament Detection to External in Firmware Config. Manual loading and unloading do not require this change."
+ },
+ "conn.external_off": {
+  "pt": "Filament Detection não está em External",
+  "en": "Filament Detection is not set to External"
  },
  "conn.external_unknown": {
   "pt": "Não foi possível verificar Filament Detection. Confirme o modo External no Firmware Config.",

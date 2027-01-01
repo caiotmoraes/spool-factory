@@ -72,6 +72,22 @@ const base={running:true,connected:true,statusAt:1,host:'192.168.0.18',proxy:tru
  await p.click('[data-deadline="300"]');calls=await p.evaluate(()=>window.calls);assert.equal(JSON.parse(calls.at(-1)[2]).timeout,300);
  await p.click('nav [data-tab=settings]');await upd(p,{...base,language:'pt',status:status('standby')});await shot(p,'app200_ajustes');
  await p.close();
+ p=await page(phone,'en');
+ const openRfid={...base,externalMode:0,language:'en',status:status('standby')};
+ await upd(p,openRfid);
+ for(const tab of ['home','control','nfc','stock','settings']){
+  await p.click(`nav [data-tab=${tab}]`);
+  assert.equal(await p.textContent('#banner'),'','no persistent External warning on '+tab);
+ }
+ assert.match(await p.textContent('#set-conn'),/not set to External/);
+ await p.click('nav [data-tab=nfc]');
+ const blocked=await p.evaluate(()=>window.STRINGS['conn.external_required'].en);
+ await upd(p,{...openRfid,tag:{state:'known',uid:'AABBCCDD',spool:stock[0]},kind:'err',message:blocked});
+ assert.ok((await p.textContent('#nfc-result')).includes(blocked),'failed NFC linking stays visible');
+ await p.click('nav [data-tab=stock]');
+ await upd(p,{...openRfid,kind:'err',message:blocked});
+ assert.ok((await p.textContent('#banner')).includes(blocked),'failed manual assignment stays visible');
+ await p.close();
  p=await page(phone,'en');await upd(p,{...base,language:'en',status:status('printing'),connected:true});await shot(p,'app200_inicio_en');
  assert.match(await p.textContent('nav'),/Warehouse/);await p.close();
  p=await page(phone);await upd(p,{...base,language:'pt',connected:false,status:null,discovering:false,host:''});await shot(p,'app200_offline');await p.close();

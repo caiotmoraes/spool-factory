@@ -72,6 +72,8 @@ public class ApiTest {
    payload.set(null);readerMode.set("openrfid");rejects(()->api.inject(2,uid,"NTAG"),"External");rejects(()->api.assign(2,sample),"External");ok(payload.get()==null,"sem escrita fora do modo External");
    Api.channel(status,2).put("filament_detected",true);status.getJSONObject("print_task_config").getJSONArray("filament_type").put(2,"PETG");
    api.feed(2,true);ok("/printer/gcode/script".equals(endpoint.get())&&payload.get().getString("script").equals("AUTO_FEEDING EXTRUDER=2 LOAD=1"),"carregar sem exigir External (igual ao display)");
+   try{api.requireExternal();throw new AssertionError("OpenRFID aceito");}
+   catch(Api.ExternalModeRequired e){ok(e.getMessage().equals(L10n.t("conn.external_required")),"aviso de associação específico");}
    readerMode.set("external");
    api.assign(2,api.spool(30));ok("/printer/spoollink/set".equals(endpoint.get()),"spoollink/set");
    JSONObject manual=payload.get().getJSONObject("info");ok(manual.getInt("SPOOL_ID")==30&&"PETG".equals(manual.getString("MAIN_TYPE")),"assign exact spool");ok(manual.getJSONArray("CARD_UID").length()==0,"no UID transfer");

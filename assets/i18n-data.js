@@ -113,8 +113,12 @@ window.STRINGS={
   "en": "The printer is not ready."
  },
  "conn.external_required": {
-  "pt": "Selecione Filament Detection = External no Firmware Config antes de associar ou carregar rolos. Leitores internos podem apagar os dados.",
-  "en": "Select Filament Detection = External in Firmware Config before linking or loading spools. Internal readers may erase the data."
+  "pt": "Para associar este rolo pelo app, selecione Filament Detection = External no Firmware Config. Carregar e retirar filamento manualmente não exige essa mudança.",
+  "en": "To link this spool from the app, set Filament Detection to External in Firmware Config. Manual loading and unloading do not require this change."
+ },
+ "conn.external_off": {
+  "pt": "Filament Detection não está em External",
+  "en": "Filament Detection is not set to External"
  },
  "conn.external_unknown": {
   "pt": "Não foi possível verificar Filament Detection. Confirme o modo External no Firmware Config.",
@@ -275,6 +279,42 @@ window.STRINGS={
  "nfc.not_confirmed": {
   "pt": "Associação não confirmada pela U1. Confira o T{ch} e leia a tag novamente.",
   "en": "The U1 did not confirm the assignment. Check T{ch} and read the tag again."
+ },
+ "nfc.linking": {
+  "pt": "Vinculando o rolo #{id} ao T{ch} na U1…",
+  "en": "Linking spool #{id} to T{ch} on the U1…"
+ },
+ "nfc.link_failed": {
+  "pt": "A U1 recusou o vínculo do T{ch}: {msg}",
+  "en": "The U1 rejected the T{ch} link: {msg}"
+ },
+ "nfc.link_not_confirmed": {
+  "pt": "A U1 não confirmou o rolo #{id} no T{ch}. Confira e leia a tag novamente.",
+  "en": "The U1 did not confirm spool #{id} on T{ch}. Check it and read the tag again."
+ },
+ "nfc.location_saving": {
+  "pt": "Salvando o local no Spoolman…",
+  "en": "Saving the location in Spoolman…"
+ },
+ "nfc.location_failed": {
+  "pt": "T{ch} vinculado na U1, mas o Spoolman não salvou o local: {msg}",
+  "en": "T{ch} linked on the U1, but Spoolman did not save the location: {msg}"
+ },
+ "nfc.linked_saved": {
+  "pt": "Associado ao T{ch}: {spool} · local salvo no Spoolman",
+  "en": "Assigned to T{ch}: {spool} · location saved in Spoolman"
+ },
+ "link.not_confirmed": {
+  "pt": "A U1 não confirmou o rolo #{id} no T{ch}. Confira o alimentador e tente de novo.",
+  "en": "The U1 did not confirm spool #{id} on T{ch}. Check the feeder and try again."
+ },
+ "link.previous_stored": {
+  "pt": "Rolo #{id} saiu do T{ch} · local: Armazém",
+  "en": "Spool #{id} left T{ch} · location: Armazém"
+ },
+ "link.previous_failed": {
+  "pt": "Não atualizei o local do rolo anterior do T{ch}: {msg}",
+  "en": "Could not update the previous T{ch} spool location: {msg}"
  },
  "nfc.already_in": {
   "pt": "Este rolo já está no T{ch}.",
@@ -968,4 +1008,5 @@ window.STRINGS={
   "pt": "Bege",
   "en": "Beige"
  }
-};
+}
+;
